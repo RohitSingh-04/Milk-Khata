@@ -79,6 +79,7 @@ public class HomeFragment extends Fragment {
         View root = binding.getRoot();
 
         setupLiveValidation();
+        setupAutoFillAmount();
 
         textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
 
@@ -441,16 +442,26 @@ public class HomeFragment extends Fragment {
 
     }
     private void fillAmount(){
-        String qtyStr = binding.etQty.getText().toString();
-        String rateStr = binding.etRate.getText().toString();
 
-        if (qtyStr.isEmpty() || rateStr.isEmpty()) {
+        try{
+            String qtyStr = binding.etQty.getText().toString();
+            String rateStr = binding.etRate.getText().toString();
+
+            double qty = Double.parseDouble(qtyStr);
+            double rate = Double.parseDouble(rateStr);
+
+            if (qtyStr.isEmpty() || rateStr.isEmpty()) {
+                return;
+            }
+            else{
+                binding.etAmount.setText(String.format(java.util.Locale.getDefault(), "%.2f", calculateAmount(qty, rate)));
+            }
+        }
+        catch (NumberFormatException e){
+            Toast.makeText(this.getContext(), "Please Enter Numbers", Toast.LENGTH_SHORT).show();
             return;
         }
-        else{
-            binding.etAmount.setText(String.valueOf(calculateAmount(Double.parseDouble(qtyStr), Double.parseDouble(rateStr))));
 
-        }
     }
     private String saveImageToInternalStorage(Bitmap bitmap) {
         if (bitmap == null) return null;

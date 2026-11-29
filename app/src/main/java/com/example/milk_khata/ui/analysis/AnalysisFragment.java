@@ -251,7 +251,7 @@ public class AnalysisFragment extends Fragment {
         int textColor = (nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES) ? Color.WHITE : Color.BLACK;
 
         if (mode.equals("AMOUNT")) {
-            LineDataSet dataSet = new LineDataSet(lineEntries, "Total Amount: ₹"+totalAmount);
+            LineDataSet dataSet = new LineDataSet(lineEntries, "Total Amount: ₹"+ String.format("%.2f", totalAmount));
             dataSet.setColor(Color.parseColor("#4CAF50"));
             dataSet.setLineWidth(3f);
             dataSet.setCircleColor(Color.parseColor("#4CAF50"));
@@ -266,7 +266,7 @@ public class AnalysisFragment extends Fragment {
             lineChart.getDescription().setEnabled(false);
             lineChart.invalidate();
         } else if(mode.equals("INCENTIVE")){
-            LineDataSet dataSet = new LineDataSet(lineEntries, "Total Incentive: ₹"+totalIncentive);
+            LineDataSet dataSet = new LineDataSet(lineEntries, "Total Incentive: ₹"+String.format("%.2f", totalIncentive));
             dataSet.setColor(Color.parseColor("#4CAF50"));
             dataSet.setLineWidth(3f);
             dataSet.setCircleColor(Color.parseColor("#4CAF50"));
@@ -282,7 +282,7 @@ public class AnalysisFragment extends Fragment {
             lineChart.invalidate();
         }      
         else {
-            String label = mode.equals("RATE") ? "Avg Rate (₹)" : mode.equals("QTY") ? "Total Qty (L): "+totalQuantity : "Total Slips";
+            String label = mode.equals("RATE") ? "Avg Rate per Day(₹)" : mode.equals("QTY") ? "Total Qty (L): "+ String.format("%.2f", totalQuantity) : "Total Slips Per Day";
             BarDataSet dataSet = new BarDataSet(barEntries, label);
 
             // Give Frequency a unique color (Orange)
