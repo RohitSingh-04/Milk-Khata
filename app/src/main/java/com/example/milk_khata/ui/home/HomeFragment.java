@@ -447,13 +447,14 @@ public class HomeFragment extends Fragment {
             String qtyStr = binding.etQty.getText().toString();
             String rateStr = binding.etRate.getText().toString();
 
-            double qty = Double.parseDouble(qtyStr);
-            double rate = Double.parseDouble(rateStr);
-
             if (qtyStr.isEmpty() || rateStr.isEmpty()) {
                 return;
             }
             else{
+
+                double qty = Double.parseDouble(qtyStr);
+                double rate = Double.parseDouble(rateStr);
+
                 binding.etAmount.setText(String.format(java.util.Locale.getDefault(), "%.2f", calculateAmount(qty, rate)));
             }
         }
