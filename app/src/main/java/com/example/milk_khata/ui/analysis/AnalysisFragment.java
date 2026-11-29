@@ -65,7 +65,8 @@ public class AnalysisFragment extends Fragment {
         binding.cardQty.setOnClickListener(v -> showChartDialog("QTY"));
         // New Frequency Click Listener
         binding.cardFreq.setOnClickListener(v -> showChartDialog("FREQ"));
-
+        // Incentive Listener
+        binding.cardIncentive.setOnClickListener(v -> showChartDialog("INCENTIVE"));
         binding.cardInfo.setOnClickListener(v -> showInfoDialog());
 
         return binding.getRoot();
@@ -155,10 +156,11 @@ public class AnalysisFragment extends Fragment {
         if (chartMode.equals("AMOUNT")) tvTitle.setText("Amount Per Day");
         else if (chartMode.equals("RATE")) tvTitle.setText("Average Rate Per Day");
         else if (chartMode.equals("QTY")) tvTitle.setText("Total Quantity Per Day");
-        else if (chartMode.equals("FREQ")) tvTitle.setText("Slip Frequency Per Day"); // New Title
+        else if (chartMode.equals("FREQ")) tvTitle.setText("Slip Frequency Per Day");
+        else if (chartMode.equals("INCENTIVE")) tvTitle.setText("Incentive Amount");
 
         // Toggle UI based on mode
-        if (chartMode.equals("AMOUNT")) {
+        if (chartMode.equals("AMOUNT") || chartMode.equals("INCENTIVE")) {
             barChart.setVisibility(View.GONE);
             lineChart.setVisibility(View.VISIBLE);
         } else {
@@ -207,25 +209,36 @@ public class AnalysisFragment extends Fragment {
         List<String> xLabels = new ArrayList<>();
 
         int index = 0;
+
+        double totalIncentive = 0;
+        double totalAmount =0;
+        double totalQuantity = 0;
+
         for (Date date : dailyData.keySet()) {
             List<Slip> daySlips = dailyData.get(date);
             double totalAmt = 0;
             double totalQty = 0;
+            double dayIncentive = 0;
 
             for (Slip s : daySlips) {
                 totalAmt += s.amount;
                 totalQty += s.qty;
+                dayIncentive += s.incentive;
             }
+            totalQuantity += totalQty;
+            totalIncentive += dayIncentive;
+            totalAmount += totalAmt;
 
             float yValue = 0f;
             if (mode.equals("AMOUNT")) yValue = (float) totalAmt;
             else if (mode.equals("QTY")) yValue = (float) totalQty;
             else if (mode.equals("RATE")) yValue = totalQty > 0 ? (float) (totalAmt / totalQty) : 0f;
             else if (mode.equals("FREQ")) yValue = (float) daySlips.size(); // New Math: Just count the array size
-
-            if (mode.equals("AMOUNT")) {
+            else if (mode.equals("INCENTIVE")) yValue = (float) dayIncentive;
+            if (mode.equals("AMOUNT") || mode.equals("INCENTIVE")) {
                 lineEntries.add(new Entry(index, yValue));
-            } else {
+            }
+            else {
                 barEntries.add(new BarEntry(index, yValue));
             }
 
@@ -238,7 +251,7 @@ public class AnalysisFragment extends Fragment {
         int textColor = (nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES) ? Color.WHITE : Color.BLACK;
 
         if (mode.equals("AMOUNT")) {
-            LineDataSet dataSet = new LineDataSet(lineEntries, "Total Amount (₹)");
+            LineDataSet dataSet = new LineDataSet(lineEntries, "Total Amount: ₹"+totalAmount);
             dataSet.setColor(Color.parseColor("#4CAF50"));
             dataSet.setLineWidth(3f);
             dataSet.setCircleColor(Color.parseColor("#4CAF50"));
@@ -252,8 +265,24 @@ public class AnalysisFragment extends Fragment {
             lineChart.getLegend().setTextColor(textColor);
             lineChart.getDescription().setEnabled(false);
             lineChart.invalidate();
-        } else {
-            String label = mode.equals("RATE") ? "Avg Rate (₹)" : mode.equals("QTY") ? "Total Qty (L)" : "Total Slips";
+        } else if(mode.equals("INCENTIVE")){
+            LineDataSet dataSet = new LineDataSet(lineEntries, "Total Incentive: ₹"+totalIncentive);
+            dataSet.setColor(Color.parseColor("#4CAF50"));
+            dataSet.setLineWidth(3f);
+            dataSet.setCircleColor(Color.parseColor("#4CAF50"));
+            dataSet.setValueTextSize(12f);
+            dataSet.setValueTextColor(textColor);
+
+            lineChart.setData(new LineData(dataSet));
+            setupXAxis(lineChart.getXAxis(), xLabels, textColor);
+            lineChart.getAxisLeft().setTextColor(textColor);
+            lineChart.getAxisRight().setEnabled(false);
+            lineChart.getLegend().setTextColor(textColor);
+            lineChart.getDescription().setEnabled(false);
+            lineChart.invalidate();
+        }      
+        else {
+            String label = mode.equals("RATE") ? "Avg Rate (₹)" : mode.equals("QTY") ? "Total Qty (L): "+totalQuantity : "Total Slips";
             BarDataSet dataSet = new BarDataSet(barEntries, label);
 
             // Give Frequency a unique color (Orange)
