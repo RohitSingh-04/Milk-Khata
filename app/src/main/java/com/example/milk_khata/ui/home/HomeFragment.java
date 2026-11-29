@@ -101,7 +101,6 @@ public class HomeFragment extends Fragment {
         };
 
         binding.btnCamera.setOnClickListener(launchScanner);
-        binding.btnGallery.setOnClickListener(launchScanner);
 
         binding.btnDiscard.setOnClickListener(v -> clearFields());
 

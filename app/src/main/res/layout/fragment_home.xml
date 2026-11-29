@@ -25,24 +25,14 @@
 
         <ImageButton
             android:id="@+id/btn_camera"
-            android:layout_width="94dp"
-            android:layout_height="65dp"
-            android:layout_marginTop="8dp"
+            android:layout_width="190dp"
+            android:layout_height="64dp"
+            android:layout_marginTop="24dp"
             android:src="@android:drawable/ic_menu_camera"
-            app:layout_constraintEnd_toStartOf="@+id/btn_gallery"
-            app:layout_constraintHorizontal_bias="0.5"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/iv_slip_preview" />
-
-        <ImageButton
-            android:id="@+id/btn_gallery"
-            android:layout_width="94dp"
-            android:layout_height="65dp"
-            android:layout_marginTop="8dp"
-            android:src="@android:drawable/ic_menu_gallery"
+            app:layout_constraintBottom_toTopOf="@+id/et_date"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.5"
-            app:layout_constraintStart_toEndOf="@+id/btn_camera"
+            app:layout_constraintHorizontal_bias="0.497"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/iv_slip_preview" />
 
         <TextView
