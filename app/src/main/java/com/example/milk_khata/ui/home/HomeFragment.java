@@ -376,7 +376,7 @@ public class HomeFragment extends Fragment {
             double rate = Double.parseDouble(rateStr);
             double amount = Double.parseDouble(amountStr);
 
-            double calculatedAmount = qty * rate;
+            double calculatedAmount = calculateAmount(qty, rate);
 
             // Check if the difference is greater than 0.1 (handles rounding differences)
             boolean isMismatch = Math.abs(calculatedAmount - amount) > 0.1;
@@ -385,6 +385,10 @@ public class HomeFragment extends Fragment {
         } catch (NumberFormatException e) {
             setWarning(false); // Failsafe if the text isn't a valid number yet
         }
+    }
+
+    private double calculateAmount(double qty, double rate){
+        return qty * rate;
     }
 
     private void setWarning(boolean show) {
@@ -420,6 +424,34 @@ public class HomeFragment extends Fragment {
         binding.etAmount.addTextChangedListener(watcher);
     }
 
+    private void setupAutoFillAmount(){
+        TextWatcher watcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                fillAmount();
+            }
+        };
+
+        binding.etQty.addTextChangedListener(watcher);
+        binding.etRate.addTextChangedListener(watcher);
+
+    }
+    private void fillAmount(){
+        String qtyStr = binding.etQty.getText().toString();
+        String rateStr = binding.etRate.getText().toString();
+
+        if (qtyStr.isEmpty() || rateStr.isEmpty()) {
+            return;
+        }
+        else{
+            binding.etAmount.setText(String.valueOf(calculateAmount(Double.parseDouble(qtyStr), Double.parseDouble(rateStr))));
+
+        }
+    }
     private String saveImageToInternalStorage(Bitmap bitmap) {
         if (bitmap == null) return null;
 
